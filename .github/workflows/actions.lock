@@ -37,6 +37,9 @@ workflows:
         - 'actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d'
         - 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
         - 'actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346'
+    '.github/workflows/pre-commit.yml':
+        - 'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'
+        - 'pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd'
     '.github/workflows/secret-scan.yml':
         - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
         - 'trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71'
@@ -149,6 +152,13 @@ dependencies:
         commit: 'sha1-05b42c624433fc40578a4040d5cf5e36ddca8cde'
         owner_id: 67707773
         repo_id: 421101922
+    'pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd':
+        ref: 'v3.0.1'
+        commit: 'sha1-2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd'
+        owner_id: 6943086
+        repo_id: 204199630
+        uses:
+            - 'actions/cache@v4'
     'trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71':
         ref: 'v3.100.1'
         commit: 'sha1-4ef51f69ca6347aaa76a5e64a87eac9c0c909f71'

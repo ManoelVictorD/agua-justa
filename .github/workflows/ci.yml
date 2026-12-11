@@ -173,6 +173,30 @@ jobs:
           sarif_file: semgrep.sarif
           category: semgrep
 
+  codeql:
+    name: CodeQL (security-extended)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      # A19/A30 — CodeQL com a suíte security-extended: segundo motor de
+      # SAST (além do Semgrep) e a ferramenta que o OSSF Scorecard
+      # reconhece no check SAST (o Semgrep via pipx não era detectado —
+      # alerta Scorecard SASTID #5, 11/12/2026).
+      - name: Inicializar CodeQL (security-extended)
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - name: Analisar com CodeQL
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          category: "/language:javascript-typescript"
+
   firmware:
     name: Firmware ESP32 (PlatformIO build + testes Unity)
     runs-on: ubuntu-latest
@@ -185,7 +209,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Instalar PlatformIO
-        run: pip install platformio
+        # Scorecard PinnedDependencies #2 (11/12/2026): `pip install` sem
+        # hash é sinalizado como não fixado; `pipx install` com versão
+        # fixada é o mesmo padrão do job Semgrep acima e não é sinalizado.
+        run: pipx install platformio==6.2.0
       - name: Testes nativos (Unity — fluxo, vazamento)
         working-directory: firmware
         run: pio test -e native
