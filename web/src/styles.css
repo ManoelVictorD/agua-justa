@@ -1,0 +1,364 @@
+/* agua-justa — identidade visual própria.
+ *
+ * Paleta: azul-oceano #0C4A6E (profundo, água funda) + azul-claro #0284C7
+ * (água corrente) + areia #FEF3C7 (areia da praia, calor do condomínio).
+ * NUNCA a paleta da Armadaine (#0A1628/#00D4B8/#FFB020) nem visual
+ * genérico de "IA". Tipografia do sistema, sem fonte externa (zero
+ * requisições a terceiros — A7).
+ */
+
+:root {
+  --ocean: #0c4a6e;
+  --ocean-deep: #082f49;
+  --water: #0284c7;
+  --water-light: #e0f2fe;
+  --sand: #fef3c7;
+  --sand-soft: #fffbeb;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #bae6fd;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --save: #15803d;
+  --save-soft: #f0fdf4;
+  --amber: #f59e0b;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--sand-soft) 0%, #f0f9ff 55%, var(--water-light) 100%);
+  min-height: 100vh;
+}
+
+#app {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+.hero {
+  background: linear-gradient(135deg, var(--ocean) 0%, var(--water) 100%);
+  color: #f0f9ff;
+  border-radius: var(--radius);
+  padding: 32px 28px;
+  box-shadow: 0 12px 32px rgb(12 74 110 / 0.25);
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--sand);
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: 44px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #e0f2fe;
+}
+
+.clock {
+  margin: 18px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sand);
+}
+
+.alert-banner {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  border: 2px solid var(--danger);
+  color: #7f1d1d;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.hidden {
+  display: none;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.kpi {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kpi-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.kpi-value {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ocean);
+  line-height: 1.1;
+}
+
+.kpi-hint {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.panel {
+  margin-top: 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  color: var(--ocean);
+  font-size: 22px;
+}
+
+.panel h3 {
+  margin: 0 0 10px;
+  color: var(--ocean);
+  font-size: 16px;
+}
+
+.panel-text {
+  margin: 0 0 16px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.controls label {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ocean-deep);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+select,
+input[type="number"] {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--water);
+  color: #fff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--ocean);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--sand);
+  outline-offset: 2px;
+}
+
+.scenario-desc {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  background: var(--water-light);
+  border-left: 4px solid var(--water);
+  border-radius: 8px;
+  color: var(--ocean-deep);
+  line-height: 1.5;
+}
+
+.focus {
+  margin-top: 18px;
+  padding: 16px;
+  background: var(--sand-soft);
+  border: 1px solid var(--sand);
+  border-radius: var(--radius);
+}
+
+.focus-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.focus-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.focus-action {
+  margin: 14px 0 0;
+  line-height: 1.6;
+  color: var(--ocean-deep);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 10px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+th {
+  color: var(--ocean);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+tr.row-leak td {
+  background: var(--danger-soft);
+  font-weight: 600;
+}
+
+tr.row-saves td:nth-child(7) {
+  color: var(--save);
+  font-weight: 700;
+}
+
+canvas.chart {
+  display: block;
+  width: 100%;
+  margin: 8px 0 16px;
+}
+
+.tariff-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.tariff-form label {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ocean-deep);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tariff-error {
+  color: var(--danger);
+  font-weight: 600;
+  margin: 12px 0 0;
+}
+
+.tariff-error:empty {
+  display: none;
+}
+
+.alerts-list {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.7;
+  color: var(--ocean-deep);
+}
+
+.about-block {
+  margin-bottom: 14px;
+}
+
+.about-block p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.footer {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .focus-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tariff-form {
+    grid-template-columns: 1fr;
+  }
+
+  table {
+    font-size: 12px;
+  }
+
+  th,
+  td {
+    padding: 8px 4px;
+  }
+}
