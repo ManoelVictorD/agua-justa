@@ -37,7 +37,7 @@
 | A33 (descompactação segura) | O código não extrai arquivos. |
 | A48 (modelos de ML) | Não há modelo de ML. |
 | A27 (DNSSEC/CAA/SPF/DKIM/DMARC) | O site usa o subdomínio `manoelvictord.github.io` (sem domínio próprio). |
-| A49 (canary tokens) | **Pendente (P2):** a URL canary ainda não foi gerada (canarytokens.org exige geração via web/API). Gerar e plantar no README na próxima passada, com o alerta no e-mail de monitoramento. |
+| A49 (canary tokens) | **PLANTADA 11/12:** https://canarytokens.com/feedback/images/l94ysud4rdlr4lb6yx7wumfhu/contact.php — alerta para victorduarterabelo@gmail.com. Tipo URL (nunca credencial). |
 | A25 (SBOM) | PASSA: o CI gera SBOM CycloneDX (`npm sbom`) como artefato. Build reproduzível: não há artefato de release publicado (o firmware é compilado localmente por quem instala). |
 
 ## 4. Baseline item a item (verificação 11/12/2026)
@@ -85,7 +85,7 @@
 | A45 Pre-commit | PASSA | `.pre-commit-config.yaml` (Gitleaks) |
 | A46 Fuzzing | PASSA | `fuzz.test.ts` (medidor, detector, rateio — 1 000+ entradas aleatórias determinísticas) |
 | A47 Socket.dev | PASSA | Workflow `socket.yml` (firewall-free) |
-| A49 Canary tokens | PENDENTE (P2) | Ver seção 3 — gerar a URL e plantar no README |
+| A49 Canary tokens | PLANTADA 11/12 | URL no README — https://canarytokens.com/feedback/images/l94ysud4rdlr4lb6yx7wumfhu/contact.php |
 | A50 security.txt | PASSA | `web/public/.well-known/security.txt` (vai para o `dist/`) |
 | A51 Config do Gitleaks não anula detecção | PASSA | `.gitleaks.toml` com `[extend] useDefault = true` + passo de validação no CI (trava) |
 

@@ -121,6 +121,7 @@ contra o site, Socket.dev, OSSF Scorecard, verificação do
   "sem vazamento"; vazão acima do físico do sensor não soma consumo.
 - Veja `SECURITY.md` (como reportar) e `THREAT-MODEL.md` (ameaças,
   controles e o que é N/A com motivo).
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/feedback/images/l94ysud4rdlr4lb6yx7wumfhu/contact.php — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## Próximos passos / Roadmap
 
