@@ -122,10 +122,15 @@ async function main() {
     const seen = new Set();
     const RENDERING_NOISE = /swiftshader|software webgl|GL Driver Message/i;
     const record = (source, level, text) => {
-      const key = `${level}\n${text}`;
+      // CWE-117 (passada 4, 11/12/2026): o texto vem do console da PÁGINA
+      // (dado não confiável) e é impresso no log do CI — sem sanitizar,
+      // uma quebra de linha forja linhas no log (log injection). O ponto
+      // central é aqui: nenhuma mensagem chega ao log com \r ou \n cru.
+      const safe = String(text ?? '').replace(/[\r\n]/g, ' ');
+      const key = `${level}\n${safe}`;
       if (seen.has(key)) return;
       seen.add(key);
-      messages.push({ source, level, text });
+      messages.push({ source, level, text: safe });
     };
     page.on("console", (msg) => {
       // Avisos de renderização por software chegam como console 'warning'.
