@@ -16,6 +16,9 @@
 // alerta repetido a cada leitura (o síndico não pode ser soterrado de
 // mensagens; alerta repetido vira ruído e é ignorado quando importa).
 
+/** Lacuna máxima entre leituras que ainda prova continuidade (min). */
+export const MAX_OBSERVATION_GAP_MIN = 5;
+
 export type LeakState = "SEM_VAZAMENTO" | "VAZAMENTO" | "GOTEJAMENTO" | "VAZAMENTO_MADRUGADA";
 
 export interface LeakConfig {
@@ -141,13 +144,33 @@ export class LeakDetector {
   }
 
   feed(flowLMin: number, minuteOfDay: number, nowMs: number): LeakEvent[] {
+    // Relógio inválido/retrocedente é rejeitado sem tocar no estado: um
+    // nowMs=NaN envenenava lastFeedMs e desligava o detector para sempre
+    // (fail-open silencioso — auditoria 12/12).
+    if (!Number.isFinite(nowMs) || nowMs < 0) return [];
+    if (this.lastFeedMs !== null && nowMs < this.lastFeedMs) return [];
     const events: LeakEvent[] = [];
     const flow = Number.isFinite(flowLMin) && flowLMin > 0 ? flowLMin : 0;
     const minute = Number.isFinite(minuteOfDay)
       ? Math.min(Math.max(Math.floor(minuteOfDay), 0), 1439)
       : 0;
-    const dtMin = this.lastFeedMs === null ? 0 : Math.max(0, (nowMs - this.lastFeedMs) / 60000);
+    const rawDtMin = this.lastFeedMs === null ? 0 : (nowMs - this.lastFeedMs) / 60000;
     this.lastFeedMs = nowMs;
+    // Lacuna de observação > 5 min não prova continuidade: duas leituras
+    // separadas por horas sem observação no meio não somam fluxo contínuo
+    // (falso VAZAMENTO). A lacuna reinicia os contadores de continuidade.
+    if (rawDtMin > MAX_OBSERVATION_GAP_MIN) {
+      this.continuousSince = null;
+      this.continuousMin = 0;
+      this.nightSince = null;
+      this.nightMin = 0;
+      if (this.state !== "SEM_VAZAMENTO") {
+        const from = this.state;
+        this.state = "SEM_VAZAMENTO";
+        events.push({ type: "cleared", from, to: this.state, continuousMin: 0, flowLMin: flow, at: nowMs });
+      }
+    }
+    const dtMin = rawDtMin > MAX_OBSERVATION_GAP_MIN ? 0 : rawDtMin;
 
     // --- fluxo contínuo (vazamento / gotejamento) ---
     if (flow >= this.config.dripMinFlowLMin) {

@@ -18,7 +18,7 @@ import {
 } from "./billing.js";
 import { FlowMeter } from "./flow.js";
 import { LeakDetector, type LeakEvent, type LeakState } from "./leak.js";
-import { SCENARIOS, VirtualFlowSensor, type ScenarioKey } from "./sensor.js";
+import { isScenarioKey, VirtualFlowSensor, type ScenarioKey } from "./sensor.js";
 
 export interface SimulatedUnit {
   id: string;
@@ -63,7 +63,7 @@ export class Building {
     this.tariff = options.tariff ?? DEFAULT_TARIFF;
     this.units = units.map((u) => {
       const scenario = options.scenarios?.[u.id] ?? "normal";
-      if (!(scenario in SCENARIOS)) throw new Error(`cenário inválido para ${u.id}: ${String(scenario)}`);
+      if (!isScenarioKey(scenario)) throw new Error(`cenário inválido para ${u.id}: ${String(scenario)}`);
       return {
         id: u.id,
         label: u.label,
@@ -116,7 +116,11 @@ export class Building {
 
   /** Simula `days` dias inteiros (padrão: 1). */
   simulateDays(days: number): LeakEvent[] {
-    if (!Number.isFinite(days) || days <= 0) return [];
+    // Teto de 366 dias por chamada: sem teto, days=1e9 travaria o painel
+    // num loop de ~1,44 bilhão de minutos (auditoria 12/12).
+    if (!Number.isFinite(days) || days <= 0 || days > 366) {
+      throw new Error(`dias de simulação inválidos (1–366): ${String(days)}`);
+    }
     const events: LeakEvent[] = [];
     const minutes = Math.floor(days) * MINUTES_PER_DAY;
     for (let i = 0; i < minutes; i++) events.push(...this.stepMinute());

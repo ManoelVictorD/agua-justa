@@ -72,3 +72,19 @@ describe("VirtualFlowSensor", () => {
     }
   });
 });
+
+describe("auditoria 12/12 — cenário herdado de Object.prototype", () => {
+  it.each(["toString", "constructor", "hasOwnProperty", "__proto__"])(
+    "setScenario rejeita %s",
+    (key) => {
+      const sensor = new VirtualFlowSensor();
+      expect(() => sensor.setScenario(key as never)).toThrow();
+      expect(sensor.currentScenario).toBe("normal");
+    },
+  );
+  it("construtor e flowAtMinute rejeitam cenário herdado e minuto NaN", () => {
+    expect(() => new VirtualFlowSensor("toString" as never)).toThrow();
+    expect(() => flowAtMinute("constructor" as never, 60)).toThrow();
+    expect(() => flowAtMinute("normal", Number.NaN)).toThrow();
+  });
+});

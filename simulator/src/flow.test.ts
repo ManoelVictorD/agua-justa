@@ -136,3 +136,17 @@ describe("FlowMeter", () => {
     expect(MAX_FLOW_L_MIN).toBe(30);
   });
 });
+
+describe("auditoria 12/12 — janela do medidor", () => {
+  it("muitas chamadas no mesmo instante fundem sem inflar a vazão", () => {
+    const meter = new FlowMeter();
+    for (let i = 0; i < 1000; i++) expect(meter.addPulses(1, 1000, 60_000)).toBe(true);
+    expect(meter.totalLiters).toBeCloseTo(1000 / 450, 10);
+    expect(meter.flowRateLMin(1000)).toBeCloseTo(1000 / 450 / (10 / 60), 10);
+  });
+  it("relógio retrocedente não mantém entradas vencidas na janela", () => {
+    const meter = new FlowMeter();
+    meter.addPulses(450, 0, 60_000);
+    expect(meter.flowRateLMin(60_000)).toBe(0);
+  });
+});

@@ -118,3 +118,6 @@ em detecção resulta em negação/rejeição — nunca em liberação.
    registrada no painel antes de reiniciar.
 4. **Sem NTP: a janela da madrugada usa o uptime.** Ver
    `docs/calibracao.md`.
+
+## Auditoria 12/12 (passadas 3/4)
+Cenário herdado de `Object.prototype` (`toString`/`constructor`) rejeitado via `Object.hasOwn`; `LeakDetector.feed` rejeita relógio NaN/retrocedente e lacuna de observação >5 min reinicia a continuidade (sem falso vazamento nem detector morto); janela do medidor com teto/fusão e saturação antes de inserir; tetos físicos no rateio e em `simulateDays` (366 dias).

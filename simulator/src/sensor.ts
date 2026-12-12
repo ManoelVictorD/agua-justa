@@ -61,6 +61,12 @@ export const SCENARIOS = {
 /** Chaves de cenário válidas. */
 export type ScenarioKey = keyof typeof SCENARIOS;
 
+/** Cenário válido é chave PRÓPRIA — "toString"/"constructor" (herdadas de
+ * Object.prototype) não são cenários (auditoria 12/12). */
+export function isScenarioKey(value: unknown): value is ScenarioKey {
+  return typeof value === "string" && Object.hasOwn(SCENARIOS, value);
+}
+
 /** Ruído do YF-S201: ±2% na contagem de pulsos por segundo. */
 export const SENSOR_NOISE_RATIO = 0.02;
 
@@ -92,6 +98,8 @@ export function flowAtMinute(
   minuteOfDay: number,
   profile: UsageProfile = DEFAULT_PROFILE,
 ): number {
+  if (!isScenarioKey(scenario)) throw new Error(`cenário inválido: ${String(scenario)}`);
+  if (!Number.isFinite(minuteOfDay)) throw new Error(`minuto do dia inválido: ${String(minuteOfDay)}`);
   const minute = Math.min(Math.max(Math.floor(minuteOfDay), 0), 1439);
   // Uso real é intermitente: ninguém deixa a água correndo 60 min
   // seguidos. Dentro de cada hora, a água corre 25 min e para 35 — por
@@ -114,6 +122,7 @@ export class VirtualFlowSensor {
     private readonly profile: UsageProfile = DEFAULT_PROFILE,
     noise: () => number = () => (Math.random() * 2 - 1) * SENSOR_NOISE_RATIO,
   ) {
+    if (!isScenarioKey(scenario)) throw new Error(`cenário inválido: ${String(scenario)}`);
     this.noise = noise;
   }
 
@@ -122,7 +131,7 @@ export class VirtualFlowSensor {
   }
 
   setScenario(scenario: ScenarioKey): void {
-    if (!(scenario in SCENARIOS)) throw new Error(`cenário inválido: ${String(scenario)}`);
+    if (!isScenarioKey(scenario)) throw new Error(`cenário inválido: ${String(scenario)}`);
     this.scenario = scenario;
   }
 

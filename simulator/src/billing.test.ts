@@ -169,3 +169,18 @@ describe("apportion — medido vs fração ideal", () => {
     expect(() => apportion([], TARIFF)).toThrow();
   });
 });
+
+describe("auditoria 12/12 — tetos do rateio", () => {
+  it("consumo/área absurdos são rejeitados, não zerados em silêncio", () => {
+    const huge = [{ id: "101", label: "Ap. 101", areaM2: 60, consumptionLiters: 1e308 }];
+    expect(validateUnits(huge).length).toBeGreaterThan(0);
+    expect(() => apportion(huge, TARIFF)).toThrow();
+    const hugeArea = [{ id: "101", label: "Ap. 101", areaM2: 1e308, consumptionLiters: 0 }];
+    expect(() => apportion(hugeArea, TARIFF)).toThrow();
+  });
+  it("volumetricCostBRL com tarifa inválida nunca devolve custo negativo", () => {
+    const bad = { ...TARIFF, tiers: [{ upToM3: Infinity, pricePerM3: -5 }] };
+    expect(volumetricCostBRL(10, bad)).toBe(0);
+    expect(volumetricCostBRL(1e308, TARIFF)).toBe(0);
+  });
+});

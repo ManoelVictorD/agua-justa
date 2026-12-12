@@ -136,3 +136,28 @@ describe("LeakDetector — robustez (A10)", () => {
     }
   });
 });
+
+describe("auditoria 12/12 — relógio e lacuna de observação", () => {
+  it("nowMs NaN não envenena o detector: vazamento posterior ainda declara", () => {
+    const d = new LeakDetector();
+    d.feed(1, 12 * 60, 0);
+    expect(d.feed(1, 12 * 60, Number.NaN)).toEqual([]);
+    const events = feedMinutes(d, 1, 35, MIN);
+    expect(events.some((e) => e.type === "leak")).toBe(true);
+    expect(d.current).toBe("VAZAMENTO");
+  });
+  it("nowMs retrocedente é ignorado sem tocar no estado", () => {
+    const d = new LeakDetector();
+    d.feed(1, 12 * 60, 10 * MIN);
+    expect(d.feed(1, 12 * 60, 0)).toEqual([]);
+    expect(d.continuousMinutes).toBe(0);
+  });
+  it("lacuna de 10 h entre leituras não declara vazamento sem continuidade", () => {
+    const d = new LeakDetector();
+    d.feed(1, 12 * 60, 0);
+    const events = d.feed(1, 12 * 60, 10 * 60 * MIN);
+    expect(events).toEqual([]);
+    expect(d.current).toBe("SEM_VAZAMENTO");
+    expect(d.continuousMinutes).toBe(0);
+  });
+});

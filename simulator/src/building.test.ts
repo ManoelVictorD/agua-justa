@@ -83,3 +83,16 @@ describe("Building", () => {
     expect(() => new Building([])).toThrow();
   });
 });
+
+describe("auditoria 12/12 — Building", () => {
+  it("cenário herdado de Object.prototype rejeita a construção", () => {
+    expect(
+      () => new Building(DEFAULT_UNITS, { scenarios: { "101": "toString" as never } }),
+    ).toThrow();
+  });
+  it("simulateDays tem teto de 366 dias", () => {
+    const b = new Building();
+    expect(() => b.simulateDays(1e9)).toThrow();
+    expect(() => b.simulateDays(Number.NaN)).toThrow();
+  });
+});

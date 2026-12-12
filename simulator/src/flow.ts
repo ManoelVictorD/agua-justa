@@ -24,6 +24,9 @@ export const MAX_FLOW_L_MIN = 30;
 /** Janela da vazão instantânea em ms (últimos 10 s de pulsos). */
 export const FLOW_WINDOW_MS = 10_000;
 
+/** Teto de entradas na janela de 10 s (1 leitura/ms já é 10 000). */
+export const MAX_WINDOW_ENTRIES = 10_000;
+
 /**
  * Converte pulsos em litros. Entrada inválida (negativa, NaN, infinita)
  * retorna 0 — nunca propaga dado ruim (A10).
@@ -111,19 +114,21 @@ export class FlowMeter {
     // deslizante: a janela oscila na borda (9 ou 10 entradas) e faria um
     // fluxo legítimo perto do limite piscar entre NORMAL e FALHA.
     const rate = flowRateLMin(pulses, elapsedMs / 1000);
-    if (rate > MAX_FLOW_L_MIN * 60) {
-      // Um único lote absurdo (ex.: 100 000 pulsos de uma vez) é falha.
-      this.state = "FALHA";
-      return false;
-    }
     if (rate > MAX_FLOW_L_MIN) {
       // Vazão acima do máximo físico do sensor: falha, sem acumular.
       this.state = "FALHA";
       return false;
     }
-    this.window.push({ at: nowMs, pulses });
+    // Saturação ANTES de entrar na janela: leitura recusada não pode
+    // aparecer na vazão instantânea (auditoria 12/12).
+    if (this.totalPulses > Number.MAX_SAFE_INTEGER - pulses) return false;
+    // Teto de entradas na janela: muitas chamadas no mesmo instante
+    // fundem na última entrada em vez de crescer sem limite (memória).
+    const last = this.window[this.window.length - 1];
+    if (last && last.at === nowMs) last.pulses += pulses;
+    else if (this.window.length >= MAX_WINDOW_ENTRIES) return false;
+    else this.window.push({ at: nowMs, pulses });
     this.pruneWindow(nowMs);
-    if (this.totalPulses > Number.MAX_SAFE_INTEGER - pulses) return false; // saturação
     this.totalPulses += pulses;
     if (this.state === "FALHA") this.state = "NORMAL";
     return true;
@@ -146,9 +151,12 @@ export class FlowMeter {
   }
 
   private pruneWindow(nowMs: number): void {
+    if (!Number.isFinite(nowMs)) return;
     const cutoff = nowMs - FLOW_WINDOW_MS;
-    while (this.window.length > 0 && (this.window[0]?.at ?? 0) < cutoff) {
-      this.window.shift();
+    // Filtra em vez de shift() em loop: O(n) uma vez, sem pressupor ordem
+    // cronológica (relógio retrocedente não mantém entradas vencidas).
+    for (let i = this.window.length - 1; i >= 0; i--) {
+      if ((this.window[i]?.at ?? 0) < cutoff) this.window.splice(i, 1);
     }
   }
 }

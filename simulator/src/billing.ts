@@ -49,14 +49,24 @@ export const DEFAULT_TARIFF: Tariff = Object.freeze({
   commonAreaM3: 8,
 }) as Tariff;
 
+/** Tetos físicos do rateio (auditoria 12/12): sem teto, consumo/área
+ * absurdos (1e308) estouravam as somas para Infinity e a conta saía
+ * zerada em silêncio em vez de rejeitada. */
+export const MAX_AREA_M2 = 1_000_000;
+export const MAX_CONSUMPTION_LITERS = 1_000_000_000;
+export const MAX_FIXED_FEE_BRL = 1_000_000;
+export const MAX_COMMON_AREA_M3 = 1_000_000;
+export const MAX_PRICE_PER_M3_BRL = 100_000;
+export const MAX_UNITS = 10_000;
+
 /** Valida uma tarifa. Lista vazia = válida. */
 export function validateTariff(t: Tariff): string[] {
   const problems: string[] = [];
-  if (!Number.isFinite(t.fixedFeeBRL) || t.fixedFeeBRL < 0) {
-    problems.push("fixedFeeBRL tem que ser um número finito maior ou igual a 0");
+  if (!Number.isFinite(t.fixedFeeBRL) || t.fixedFeeBRL < 0 || t.fixedFeeBRL > MAX_FIXED_FEE_BRL) {
+    problems.push(`fixedFeeBRL tem que estar entre 0 e ${MAX_FIXED_FEE_BRL}`);
   }
-  if (!Number.isFinite(t.commonAreaM3) || t.commonAreaM3 < 0) {
-    problems.push("commonAreaM3 tem que ser um número finito maior ou igual a 0");
+  if (!Number.isFinite(t.commonAreaM3) || t.commonAreaM3 < 0 || t.commonAreaM3 > MAX_COMMON_AREA_M3) {
+    problems.push(`commonAreaM3 tem que estar entre 0 e ${MAX_COMMON_AREA_M3}`);
   }
   if (!Array.isArray(t.tiers) || t.tiers.length === 0) {
     problems.push("tiers tem que ter ao menos uma faixa");
@@ -64,8 +74,8 @@ export function validateTariff(t: Tariff): string[] {
   }
   let prevUpTo = 0;
   for (const [i, tier] of t.tiers.entries()) {
-    if (!Number.isFinite(tier.pricePerM3) || tier.pricePerM3 < 0) {
-      problems.push(`faixa ${i}: pricePerM3 tem que ser finito e maior ou igual a 0`);
+    if (!Number.isFinite(tier.pricePerM3) || tier.pricePerM3 < 0 || tier.pricePerM3 > MAX_PRICE_PER_M3_BRL) {
+      problems.push(`faixa ${i}: pricePerM3 tem que estar entre 0 e ${MAX_PRICE_PER_M3_BRL}`);
     }
     if (i < t.tiers.length - 1) {
       if (!Number.isFinite(tier.upToM3) || tier.upToM3 <= prevUpTo) {
@@ -84,7 +94,10 @@ export function validateTariff(t: Tariff): string[] {
  * retorna 0 — nunca propaga dado ruim (A10).
  */
 export function volumetricCostBRL(m3: number, tariff: Tariff = DEFAULT_TARIFF): number {
-  if (!Number.isFinite(m3) || m3 <= 0) return 0;
+  if (!Number.isFinite(m3) || m3 <= 0 || m3 > MAX_CONSUMPTION_LITERS / 1000) return 0;
+  // Tarifa não validada (preço negativo, faixas fora de ordem) nunca gera
+  // custo negativo: sem validação, custo 0 (fail-closed).
+  if (validateTariff(tariff).length > 0) return 0;
   let remaining = m3;
   let prevUpTo = 0;
   let cost = 0;
@@ -161,19 +174,20 @@ export function validateUnits(units: UnitInput[]): string[] {
     problems.push("é preciso ao menos uma unidade");
     return problems;
   }
+  if (units.length > MAX_UNITS) problems.push(`no máximo ${MAX_UNITS} unidades`);
   const ids = new Set<string>();
   let totalArea = 0;
   for (const [i, u] of units.entries()) {
     if (typeof u.id !== "string" || u.id.trim() === "") problems.push(`unidade ${i}: id inválido`);
     if (ids.has(u.id)) problems.push(`unidade ${i}: id duplicado (${u.id})`);
     ids.add(u.id);
-    if (!Number.isFinite(u.areaM2) || u.areaM2 <= 0) {
-      problems.push(`unidade ${u.id}: areaM2 tem que ser maior que 0`);
+    if (!Number.isFinite(u.areaM2) || u.areaM2 <= 0 || u.areaM2 > MAX_AREA_M2) {
+      problems.push(`unidade ${u.id}: areaM2 tem que estar entre 0 (exclusivo) e ${MAX_AREA_M2}`);
     } else {
       totalArea += u.areaM2;
     }
-    if (!Number.isFinite(u.consumptionLiters) || u.consumptionLiters < 0) {
-      problems.push(`unidade ${u.id}: consumptionLiters tem que ser maior ou igual a 0`);
+    if (!Number.isFinite(u.consumptionLiters) || u.consumptionLiters < 0 || u.consumptionLiters > MAX_CONSUMPTION_LITERS) {
+      problems.push(`unidade ${u.id}: consumptionLiters tem que estar entre 0 e ${MAX_CONSUMPTION_LITERS}`);
     }
   }
   if (totalArea <= 0) problems.push("a área total tem que ser maior que 0");
