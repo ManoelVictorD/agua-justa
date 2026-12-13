@@ -18,7 +18,7 @@
 | Ator | Ataque | Controle |
 |---|---|---|
 | Curioso com acesso ao repo | Ler `secrets.h` no histórico | Não existe no repo (`.gitignore` + Gitleaks histórico completo + TruffleHog `--verify` + push protection) — A1/A42/A5 |
-| Atacante na rede do condomínio | Farejar MQTT sem TLS e inferir presença | Broker local, nunca exposto na internet; telemetria sem dado pessoal (só apelido da unidade) — documentado como risco residual aceito |
+| Atacante na rede do condomínio | Farejar MQTT sem TLS e inferir presença | Broker sem TLS só é aceito na LAN (IP privado/*.local) e recusado fora dela; remoto exige MQTTS com CA fixada (auditoria 13/12, padrão do ar-puro); telemetria sem dado pessoal (só apelido da unidade) |
 | Atacante na rede do condomínio | Publicar telemetria falsa (sem auth no broker) | Broker com usuário/senha (ver `secrets.h.example`); em instalação definitiva, MQTT com ACL por unidade — registrado como melhoria futura |
 | Morador mal-intencionado | Alterar o fator pulsos/L para pagar menos | O fator vive no firmware de cada unidade (acesso físico); o painel mostra o consumo e o rateio — discrepância entre hidrômetro da concessionária e soma das unidades denuncia a fraude |
 | Visitante do site | XSS via tarifa/unidade editável | Tudo por `textContent` (nunca `innerHTML` com dado variável); CSP restritiva; sem `eval`, sem dependência externa — A7/A10 |
@@ -100,16 +100,18 @@
 | Erro que vaza detalhe interno | A10 Mishandling of Exceptional Conditions |
 | Falha do sensor tratada como "normal" | A10 (fail-closed: falha vira FALHA, nunca liberação) |
 | Log com credencial | A09 Security Logging and Alerting Failures |
-| MQTT sem TLS/autenticação fraca | A04 Cryptographic Failures (risco residual documentado) |
+| MQTT sem TLS fora da LAN | A04 Cryptographic Failures (recusado no boot; LAN sem TLS é o residual abaixo) |
 
 Nenhum caminho falha aberto (A10): erro em validação, em medição ou
 em detecção resulta em negação/rejeição — nunca em liberação.
 
 ## 6. Riscos residuais aceitos (com plano)
 
-1. **MQTT local sem TLS.** O broker é local, na rede do condomínio.
+1. **MQTT na LAN sem TLS.** Dentro da rede do condomínio o tráfego é em
+   claro (quem já está na LAN pode farejar a telemetria). Fora da LAN o
+   firmware recusa broker/webhook sem TLS com CA (auditoria 13/12).
    Plano: em instalação definitiva, broker com usuário/senha + ACL por
-   unidade; se remoto, MQTTS com certificado.
+   unidade; MQTTS com certificado também na LAN.
 2. **YF-S201 com precisão de ±10%.** Serve para rateio interno e
    alerta, não para cobrança oficial — a conta oficial é a da
    concessionária.

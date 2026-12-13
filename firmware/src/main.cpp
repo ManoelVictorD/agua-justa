@@ -32,12 +32,14 @@
 #include <PubSubClient.h>
 #include <WiFi.h>
 #include <WiFiClient.h>
+#include <WiFiClientSecure.h>
 
 #include <cstdio>
 #include <cstring>
 
 #include "flow.h"
 #include "leak.h"
+#include "network.h"
 
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -48,8 +50,23 @@
 #define MQTT_PORT 1883
 #define MQTT_USER ""
 #define MQTT_PASSWORD ""
+#define MQTT_USE_TLS 0
+#define MQTT_CA_CERT ""
 #define WHATSAPP_WEBHOOK_URL ""
+#define WEBHOOK_CA_CERT ""
 #define UNIT_NAME "Ap. 101"
+#endif
+
+// secrets.h antigo (sem os campos de TLS) continua compilando: o padrão
+// é sem TLS, o que restringe broker/webhook à LAN.
+#ifndef MQTT_USE_TLS
+#define MQTT_USE_TLS 0
+#endif
+#ifndef MQTT_CA_CERT
+#define MQTT_CA_CERT ""
+#endif
+#ifndef WEBHOOK_CA_CERT
+#define WEBHOOK_CA_CERT ""
 #endif
 
 using namespace aguajusta;
@@ -70,7 +87,13 @@ static constexpr unsigned long kTelemetryIntervalMs = 60UL * 1000UL;
 static constexpr unsigned long kBuzzerRepeatMs = 30000UL;
 
 static WiFiClient wifi_client;
+static WiFiClientSecure wifi_client_secure;
 static PubSubClient mqtt_client(wifi_client);
+static bool mqtt_config_ok = false;
+static bool webhook_config_ok = false;
+static unsigned long next_wifi_attempt_ms = 0;
+static unsigned long next_mqtt_attempt_ms = 0;
+static unsigned long mqtt_backoff_ms = 15000UL;
 static FlowMeter meter;
 static LeakDetector leak_detector;
 static volatile uint32_t pulse_count_isr = 0;
@@ -121,44 +144,85 @@ static const char* LeakStateName(LeakState state) {
   }
 }
 
+// ---- Rede segura: TLS com CA fixada ou só LAN (padrão do ar-puro) ----
+// Broker/webhook fora da LAN sem TLS é RECUSADO no boot (alerta local
+// continua): senha MQTT e texto do alerta não viajam em claro.
+static bool ValidateNetworkConfig() {
+  bool ok = true;
+  if (MQTT_USE_TLS) {
+    if (MQTT_CA_CERT[0] == '\0') {
+      Serial.println("agua-justa: MQTT_USE_TLS sem MQTT_CA_CERT — MQTT recusado (sem setInsecure).");
+      ok = false;
+    } else {
+      wifi_client_secure.setCACert(MQTT_CA_CERT);
+      wifi_client_secure.setHandshakeTimeout(5);
+      mqtt_client.setClient(wifi_client_secure);
+    }
+  } else if (MQTT_BROKER[0] != '\0' && !IsLanHost(MQTT_BROKER)) {
+    Serial.println("agua-justa: broker MQTT remoto sem TLS — recusado. Use MQTT_USE_TLS=1 com CA ou broker na LAN.");
+    ok = false;
+  }
+  mqtt_config_ok = ok;
+
+  webhook_config_ok = false;
+  if (WHATSAPP_WEBHOOK_URL[0] != '\0') {
+    char host[128];
+    const bool https = std::strncmp(WHATSAPP_WEBHOOK_URL, "https://", 8) == 0;
+    const bool http = std::strncmp(WHATSAPP_WEBHOOK_URL, "http://", 7) == 0;
+    if (https && WEBHOOK_CA_CERT[0] != '\0' && UrlHost(WHATSAPP_WEBHOOK_URL, host, sizeof(host))) {
+      webhook_config_ok = true;
+    } else if (http && UrlHost(WHATSAPP_WEBHOOK_URL, host, sizeof(host)) && IsLanHost(host)) {
+      webhook_config_ok = true;
+    } else {
+      Serial.println("agua-justa: webhook recusado — https exige WEBHOOK_CA_CERT; http só na LAN.");
+    }
+  }
+  return ok;
+}
+
 static void PublishTelemetry() {
   if (!mqtt_client.connected()) return;
-  char payload[192];
+  char unit[128];
+  JsonEscape(UNIT_NAME, unit, sizeof(unit));
+  char payload[320];
   std::snprintf(payload, sizeof(payload),
                 "{\"unidade\":\"%s\",\"litros\":%.1f,\"m3\":%.3f,"
                 "\"vazao_l_min\":%.2f,\"vazamento\":\"%s\"}",
-                UNIT_NAME, meter.total_liters(), meter.total_m3(),
+                unit, meter.total_liters(), meter.total_m3(),
                 meter.FlowRateLMin(millis()), LeakStateName(leak_detector.state()));
   mqtt_client.publish(kMqttTopicTelemetry, payload, true);
 }
 
 static void SendWhatsApp(const char* text) {
-  // Sem gateway configurado, não há para onde enviar — o buzzer local
-  // continua sendo o alerta. O texto nunca vai para o log serial.
-  if (WHATSAPP_WEBHOOK_URL[0] == '\0' || WiFi.status() != WL_CONNECTED) return;
-  HTTPClient http;
-  http.begin(WHATSAPP_WEBHOOK_URL);
-  http.addHeader("Content-Type", "application/json");
+  // Sem gateway válido configurado, não há para onde enviar — o buzzer
+  // local continua sendo o alerta. O texto nunca vai para o log serial.
+  // Timeout curto (3 s): gateway lento não trava a detecção de vazamento.
+  if (!webhook_config_ok || WiFi.status() != WL_CONNECTED) return;
   char escaped[1024];
-  size_t n = 0;
-  for (size_t i = 0; text[i] != '\0' && n + 2 < sizeof(escaped); i++) {
-    const char c = text[i];
-    if (c == '\n') {
-      escaped[n++] = '\\';
-      escaped[n++] = 'n';
-    } else if (c == '"' || c == '\\') {
-      escaped[n++] = '\\';
-      escaped[n++] = c;
-    } else if (static_cast<unsigned char>(c) < 0x20) {
-      continue;  // caractere de controle: descartar, nunca vazar
-    } else {
-      escaped[n++] = c;
-    }
-  }
-  escaped[n] = '\0';
+  JsonEscape(text, escaped, sizeof(escaped));
   char body[sizeof(escaped) + 16];
   std::snprintf(body, sizeof(body), "{\"text\":\"%s\"}", escaped);
-  (void)http.POST(reinterpret_cast<uint8_t*>(body), std::strlen(body));
+  HTTPClient http;
+  http.setConnectTimeout(3000);
+  http.setTimeout(3000);
+  bool begun = false;
+  if (std::strncmp(WHATSAPP_WEBHOOK_URL, "https://", 8) == 0) {
+    WiFiClientSecure secure;
+    secure.setCACert(WEBHOOK_CA_CERT);
+    secure.setHandshakeTimeout(5);
+    begun = http.begin(secure, WHATSAPP_WEBHOOK_URL);
+    if (begun) {
+      http.addHeader("Content-Type", "application/json");
+      http.POST(reinterpret_cast<uint8_t*>(body), std::strlen(body));
+    }
+    http.end();
+    return;
+  }
+  begun = http.begin(WHATSAPP_WEBHOOK_URL);
+  if (begun) {
+    http.addHeader("Content-Type", "application/json");
+    http.POST(reinterpret_cast<uint8_t*>(body), std::strlen(body));
+  }
   http.end();
 }
 
@@ -181,24 +245,36 @@ static void SendLeakAlert(LeakState state) {
   }
 }
 
-static void ConnectWifi() {
-  if (WIFI_SSID[0] == '\0') return;
-  if (WiFi.status() == WL_CONNECTED) return;
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  unsigned long start = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - start < 15000) {
-    delay(500);
+static void ConnectNetwork() {
+  // Máquina de estados com backoff: a rede NUNCA bloqueia a medição
+  // (antes ConnectWifi travava o loop por até 15 s a cada telemetria
+  // com Wi-Fi caído, atrasando detecção/buzzer). Wi-Fi: 1 tentativa a
+  // cada 30 s. MQTT: 15 s dobrando até 60 s, socket com timeout curto.
+  if (WIFI_SSID[0] == '\0') return;  // modo só local
+  const unsigned long now = millis();
+  if (WiFi.status() != WL_CONNECTED) {
+    if (now < next_wifi_attempt_ms) return;
+    next_wifi_attempt_ms = now + 30000UL;
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    return;
   }
-}
-
-static void ConnectMqtt() {
-  if (MQTT_BROKER[0] == '\0' || mqtt_client.connected()) return;
-  if (WiFi.status() != WL_CONNECTED) return;
+  if (!mqtt_config_ok || MQTT_BROKER[0] == '\0' || mqtt_client.connected()) return;
+  if (now < next_mqtt_attempt_ms) return;
   mqtt_client.setServer(MQTT_BROKER, MQTT_PORT);
+  mqtt_client.setSocketTimeout(2);
   char client_id[32];
   std::snprintf(client_id, sizeof(client_id), "agua-justa-%06X",
                 static_cast<unsigned int>(ESP.getEfuseMac() & 0xFFFFFF));
-  mqtt_client.connect(client_id, MQTT_USER, MQTT_PASSWORD);
+  const bool connected = MQTT_USER[0] != '\0'
+      ? mqtt_client.connect(client_id, MQTT_USER, MQTT_PASSWORD)
+      : mqtt_client.connect(client_id);
+  if (connected) {
+    mqtt_backoff_ms = 15000UL;
+  } else {
+    next_mqtt_attempt_ms = now + mqtt_backoff_ms;
+    if (mqtt_backoff_ms < 60000UL) mqtt_backoff_ms *= 2;
+  }
 }
 
 void setup() {
@@ -209,8 +285,7 @@ void setup() {
   pinMode(kPinLedRed, OUTPUT);
   pinMode(kPinSilenceButton, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(kPinFlow), OnFlowPulse, RISING);
-  ConnectWifi();
-  ConnectMqtt();
+  ValidateNetworkConfig();
 }
 
 void loop() {
@@ -255,16 +330,12 @@ void loop() {
     }
   }
 
-  // Telemetria periódica.
+  // Rede sem bloquear + telemetria periódica.
+  ConnectNetwork();
+  if (mqtt_client.connected()) mqtt_client.loop();
   if (now - last_telemetry_ms >= kTelemetryIntervalMs) {
     last_telemetry_ms = now;
-    ConnectWifi();
-    ConnectMqtt();
-    if (mqtt_client.connected()) {
-      mqtt_client.loop();
-      PublishTelemetry();
-    }
+    PublishTelemetry();
   }
-  if (mqtt_client.connected()) mqtt_client.loop();
   delay(50);
 }

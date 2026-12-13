@@ -73,8 +73,8 @@ por um divisor resistivo (10 kΩ + 20 kΩ) para 3,3 V antes do GPIO 34.
 
 - Fonte 5 V isolada; nunca alimente o ESP32 pela rede 127/220 V sem
   fonte certificada.
-- O MQTT é local (broker na rede do condomínio, sem TLS) — nunca
-  exponha o broker na internet. Se o broker for remoto, use MQTTS
-  (porta 8883) com certificado.
+- O MQTT sem TLS só é aceito na LAN: o firmware recusa no boot broker
+  remoto em texto claro e webhook https sem CA (auditoria 13/12). Para
+  broker remoto, MQTT_USE_TLS=1, porta 8883 e MQTT_CA_CERT preenchido.
 - Wi-Fi 2,4 GHz (o ESP32 não usa 5 GHz). Rede separada para IoT, se
   possível, com senha própria.
