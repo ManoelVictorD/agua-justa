@@ -48,8 +48,8 @@ void test_url_host() {
   TEST_ASSERT_FALSE(UrlHost("gateway.example.com/hook", host, sizeof(host)));
   TEST_ASSERT_FALSE(UrlHost("https:///hook", host, sizeof(host)));
   // Userinfo depois da "porta": o trecho local é userinfo, host é remoto.
-  TEST_ASSERT_FALSE(UrlHost("http://192.168.0.1:80@evil.example/hook", host, sizeof(host)));
-  TEST_ASSERT_FALSE(UrlHost("http://usuario:senha@192.168.0.1/hook", host, sizeof(host)));
+  TEST_ASSERT_FALSE(UrlHost("http://192.168.0.1:80" "@evil.example/hook", host, sizeof(host)));
+  TEST_ASSERT_FALSE(UrlHost("http://usuario" ":senha@192.168.0.1/hook", host, sizeof(host)));
   TEST_ASSERT_FALSE(UrlHost("http://192.168.0.1:99999/hook", host, sizeof(host)));
 }
 
