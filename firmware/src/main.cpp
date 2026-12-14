@@ -162,6 +162,14 @@ static bool ValidateNetworkConfig() {
     Serial.println("agua-justa: broker MQTT remoto sem TLS — recusado. Use MQTT_USE_TLS=1 com CA ou broker na LAN.");
     ok = false;
   }
+  // Credencial obrigatória fora de loopback (auditoria 14/12): anônimo
+  // só em 127/8/localhost. Telemetria de consumo é dado pessoal — não
+  // vai para broker aberto na LAN nem remoto com TLS sem credencial.
+  if (ok && MQTT_BROKER[0] != '\0' &&
+      !MqttCredentialAllowed(MQTT_BROKER, MQTT_USER, MQTT_PASSWORD)) {
+    Serial.println("agua-justa: MQTT sem credencial fora de loopback — recusado. Defina MQTT_USER/MQTT_PASSWORD por dispositivo.");
+    ok = false;
+  }
   mqtt_config_ok = ok;
 
   webhook_config_ok = false;

@@ -19,7 +19,7 @@
 |---|---|---|
 | Curioso com acesso ao repo | Ler `secrets.h` no histórico | Não existe no repo (`.gitignore` + Gitleaks histórico completo + TruffleHog `--verify` + push protection) — A1/A42/A5 |
 | Atacante na rede do condomínio | Farejar MQTT sem TLS e inferir presença | Broker sem TLS só é aceito na LAN (IP privado/*.local) e recusado fora dela; remoto exige MQTTS com CA fixada (auditoria 13/12, padrão do ar-puro); telemetria sem dado pessoal (só apelido da unidade) |
-| Atacante na rede do condomínio | Publicar telemetria falsa (sem auth no broker) | Broker com usuário/senha (ver `secrets.h.example`); em instalação definitiva, MQTT com ACL por unidade — registrado como melhoria futura |
+| Atacante na rede do condomínio | Publicar telemetria falsa (sem auth no broker) | Credencial MQTT obrigatória fora de loopback — firmware recusa usuário/senha vazios com broker fora de 127/8/localhost (auditoria 14/12, `MqttCredentialAllowed`); ACL por unidade no broker continua recomendada (ver `secrets.h.example`) |
 | Morador mal-intencionado | Alterar o fator pulsos/L para pagar menos | O fator vive no firmware de cada unidade (acesso físico); o painel mostra o consumo e o rateio — discrepância entre hidrômetro da concessionária e soma das unidades denuncia a fraude |
 | Visitante do site | XSS via tarifa/unidade editável | Tudo por `textContent` (nunca `innerHTML` com dado variável); CSP restritiva; sem `eval`, sem dependência externa — A7/A10 |
 | Visitante do site | Clickjacking (site em iframe) | Frame-buster em JS (Pages não permite header) — A7/A39 |

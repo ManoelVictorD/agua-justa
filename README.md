@@ -68,7 +68,7 @@ npm run typecheck
 ```bash
 cd firmware
 cp src/secrets.h.example src/secrets.h   # preencha Wi-Fi/MQTT/WhatsApp
-pio test -e native    # 18 testes Unity, sem hardware
+pio test -e native    # 22 testes Unity, sem hardware
 pio run -e esp32dev   # build do firmware
 pio run -e esp32dev -t upload   # grava no ESP32
 ```
@@ -135,3 +135,6 @@ contra o site, Socket.dev, OSSF Scorecard, verificação do
 ## Licença
 
 MIT — veja `LICENSE`.
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
