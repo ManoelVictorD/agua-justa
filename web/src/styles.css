@@ -362,3 +362,10 @@ canvas.chart {
     padding: 8px 4px;
   }
 }
+
+/* Personalidade onda 3 (16/12/2026): ondas de água — direção própria, fora do esqueleto repetido. */
+body{background-image:radial-gradient(circle at 10px 10px,#0369a118 6px,transparent 7px);background-size:36px 24px}
+h1,h2{font-family:inherit;letter-spacing:-.02em}
+section,article,.card,.cartao{border-radius:18px}
+button,.botao{border-radius:18px}
+header{border-bottom:4px solid #0369a1}
