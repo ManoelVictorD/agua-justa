@@ -1,0 +1,9 @@
+{
+  "paths": [
+    "simulator/src",
+    "web/src",
+    "web/index.html"
+  ],
+  "maxBytes": 110722,
+  "nota": "medido 96280 bytes em 16/12/2026 +15% ratchet; meta: reduzir"
+}

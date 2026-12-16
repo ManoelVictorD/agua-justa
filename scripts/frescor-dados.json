@@ -1,0 +1,14 @@
+{
+  "itens": [
+    {
+      "nome": "tarifa-exemplo",
+      "fonte": "Tarifa de exemplo ilustrativa editável (simulator/src/billing.ts DEFAULT_TARIFF); Lei 13.312/2016",
+      "atualizado_em": "2026-12-16",
+      "validadeDias": 180,
+      "contemEm": {
+        "arquivo": "simulator/src/billing.ts",
+        "trecho": "DEFAULT_TARIFF"
+      }
+    }
+  ]
+}

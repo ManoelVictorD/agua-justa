@@ -1,1 +1,21 @@
-{"description":"Simulador do agua-justa: medição por pulsos (YF-S201), detecção de vazamento por fluxo contínuo e rateio medido vs fração ideal (Lei 13.312/2016).","devDependencies":{"typescript":"^5.9.3","vitest":"^4.1.12"},"engines":{"node":">=24.24.0"},"name":"agua-justa-simulator","private":true,"scripts":{"test":"vitest run","typecheck":"tsc --noEmit"},"type":"module","version":"1.0.0"}
+{
+  "description": "Simulador do agua-justa: medição por pulsos (YF-S201), detecção de vazamento por fluxo contínuo e rateio medido vs fração ideal (Lei 13.312/2016).",
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@vitest/coverage-v8": "4.1.12",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=24.24.0"
+  },
+  "name": "agua-justa-simulator",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:coverage": "vitest run --coverage"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

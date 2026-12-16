@@ -48,3 +48,25 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Firmware/HIL | evidência | build de firmware + testes Unity no CI |
 
 GAPs abertos nesta data: Acessibilidade, Pentest, Mutação, Responsivo, Offline/PWA, i18n.
+
+## Elevação onda 12 — piso v2.28 não-visual (16/12/2026)
+
+Sem tocar interface/design (frente de design serializa por repo; HEAD
+remoto relido antes do push). Ferramenta real, ratchet medido:
+
+- Coverage com threshold bloqueante no CI (`npm run test:coverage`,
+  @vitest/coverage-v8): medido linhas 84,13 / funções 70,9 / branches 86,58 / statements 81,92 sem building.test (timeout local da VM compartilhada no teste de 30 dias; suíte completa no CI cobre building e sobe o ratchet);
+  thresholds {'lines': 85, 'functions': 75, 'branches': 82, 'statements': 82} (ratchet; meta linhas/funções ≥90,
+  branches ≥85, subir a cada passada).
+- Mutação dirigida (`scripts/mutation-check.mjs`, workflow semanal
+  `mutacao.yml`, actions por SHA + actions.lock): 3 mutantes nomeados
+  nos módulos críticos, break 100% — mortos localmente 3/3.
+- Performance budget (`scripts/perf-budget.mjs` no CI): medido
+  94578 bytes, budget 108765 bytes (+15% ratchet).
+- Frescor: frescor com mecanismo (`scripts/check-frescor.mjs` + workflow semanal `frescor-dados.yml`, validade registrada em `scripts/frescor-dados.json`).
+- innerHTML seguro + monolito ≤800: guarda executável na suíte
+  (`simulator/src/elevacao-guard.test.ts`), zero atribuição dinâmica.
+- Axe/regressão visual/design: fora desta onda não-visual (frente de
+  design), sem declarar conformidade visual aqui.
+- Snapshot local sincronizado com o HEAD final (clone com .git em
+  ~/workspace/github-repos/agua-justa, HEAD conferido = remoto).
