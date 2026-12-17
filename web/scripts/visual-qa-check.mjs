@@ -97,7 +97,7 @@ function conferir(condicao, mensagem) {
 
 // Estados reais da UI: carregando (placeholder inicial), vazio e erro são
 // exercitados no navegador — implementação específica deste repositório.
-async function exercitarEstados(page, context) {
+async function exercitarEstados(page, _context) {
   const texto = () => page.evaluate(() => document.body.innerText);
   await page.getByRole("button", { name: "Reiniciar simulação" }).click();
   await page.waitForTimeout(300);
