@@ -28,7 +28,7 @@ import {
 // Estado
 // ---------------------------------------------------------------------------
 
-const building = new Building(undefined, { scenarios: { "402": "vazamento" } });
+let building = new Building(undefined, { scenarios: { "402": "vazamento" } });
 let tariff: Tariff = {
   fixedFeeBRL: DEFAULT_TARIFF.fixedFeeBRL,
   tiers: DEFAULT_TARIFF.tiers.map((t) => ({ ...t })),
@@ -363,7 +363,14 @@ function buildPage(): void {
   const monthBtn = el("button", "Simular 30 dias");
   monthBtn.addEventListener("click", () => simulateDays(30));
   const resetBtn = el("button", "Reiniciar simulação");
-  resetBtn.addEventListener("click", () => window.location.reload());
+  resetBtn.addEventListener("click", () => {
+    building = new Building(undefined, { scenarios: { "402": "vazamento" } });
+    alerts.length = 0;
+    daysSimulated = 0;
+    tariffError = "";
+    scenarioSelect.value = "vazamento";
+    render();
+  });
   simButtons.append(dayBtn, weekBtn, monthBtn, resetBtn);
   sim.appendChild(simButtons);
 
@@ -399,6 +406,8 @@ function buildPage(): void {
     ),
   );
   const table = document.createElement("table");
+  table.tabIndex = 0;
+  table.setAttribute("aria-label", "Rateio por unidade (tabela rolável)");
   const thead = document.createElement("thead");
   const headRow = document.createElement("tr");
   for (const h of ["Unidade", "Área", "Fração ideal", "Consumo", "Medido", "Fração ideal", "Diferença", "Vazamento"]) {
@@ -513,3 +522,4 @@ function buildPage(): void {
 
 buildPage();
 simulateDays(1);
+document.getElementById("carregando-inicial")?.remove();
