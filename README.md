@@ -115,7 +115,10 @@ contra o site, Socket.dev, OSSF Scorecard, verificação do
   `firmware/src/secrets.h` (nunca commitado — está no `.gitignore`).
 - Nenhum dado sai do navegador: o painel é 100% local, sem requisição
   externa, com CSP restritiva e frame-buster.
-- Telemetria MQTT local, sem dado pessoal — só o apelido da unidade
+- Telemetria MQTT com TLS 8883 + CA + credencial por dispositivo
+  (fail-closed sem CA/credencial; texto claro 1883 só na bancada local
+  explícita, sem credencial/comando), sem dado pessoal — só o apelido
+  da unidade
   (ex.: "Ap. 101"), nunca nome de morador.
 - Falha fechada: sensor sem pulso plausível vira FALHA, nunca falso
   "sem vazamento"; vazão acima do físico do sensor não soma consumo.

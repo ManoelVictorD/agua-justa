@@ -1,16 +1,16 @@
 // agua-justa — rede segura do firmware (lógica pura, sem Arduino.h).
 //
-// Mesmo padrão do ar-puro (auditoria 13/12): TLS com CA fixada ou só LAN,
-// nunca texto claro remoto. Broker MQTT fora da LAN sem TLS é recusado no
-// boot e webhook https exige CA — senha MQTT e texto do alerta não
-// viajam em claro na internet. O alerta local (buzzer + LED) continua
-// funcionando em qualquer caso.
+// Padrão seguro (ESP-09, 18/12/2026): MQTT só com TLS na porta 8883,
+// CA fixada e credencial por dispositivo — fail-closed sem CA ou sem
+// credencial (nunca setInsecure, nunca anônimo). Texto claro na 1883 só
+// na bancada local explícita (MQTT_BENCH_PLAINTEXT_LOCAL=1), sem
+// credencial real e sem comando: é modo de teste inseguro, nunca
+// instalação. Webhook https exige CA. O alerta local (buzzer + LED)
+// continua funcionando em qualquer caso.
 //
 // Auditoria quíntupla 14/12/2026: parse de IPv4 canônico estrito (zero à
-// esquerda é octal para alguns resolvedores), autoridade da URL varrida
-// inteira contra userinfo (inclusive "192.168.0.1:80@evil.example") e
-// credencial MQTT obrigatória fora de loopback (anônimo só em 127/8 ou
-// localhost — telemetria de consumo é dado pessoal).
+// esquerda é octal para alguns resolvedores) e autoridade da URL varrida
+// inteira contra userinfo (inclusive "192.168.0.1:80@evil.example").
 #pragma once
 
 #include <cstddef>
@@ -93,18 +93,37 @@ inline bool IsLanHost(const char* host) {
   return IsDnsLabel(host + label_start, len - label_start);
 }
 
-// Credencial MQTT: anônimo (usuário ou senha vazios) só em broker
-// loopback (127/8 ou localhost). Fora de loopback — LAN ou remoto com
-// TLS — exige usuário E senha por dispositivo: a telemetria retida
-// (unidade, litros, vazão) é dado pessoal e não pode ir para broker
-// aberto. Broker vazio = MQTT desligado (não é conexão válida).
-inline bool MqttCredentialAllowed(const char* broker, const char* user,
-                                  const char* password) {
-  if (broker == nullptr || broker[0] == '\0') return false;
-  const bool has_credential = user != nullptr && user[0] != '\0' &&
-                              password != nullptr && password[0] != '\0';
-  if (has_credential) return true;
-  return IsLoopbackHost(broker);
+// Transporte MQTT permitido (ESP-09, 18/12/2026) — decisão pura,
+// testada em test_network. Padrão seguro: TLS na 8883 com CA fixada E
+// credencial por dispositivo; faltou qualquer peça, recusa (fail-closed,
+// sem setInsecure e sem anônimo). Texto claro na 1883 só com a flag
+// explícita de bancada local, broker na LAN, SEM credencial (credencial
+// real nunca viaja em claro) — e comando MQTT nunca é aceito nesse modo
+// (MqttCommandAllowed). TLS+bancada ao mesmo tempo é contradição: recusa.
+enum class MqttTransport { kRefused, kTls, kBenchPlaintext };
+
+inline MqttTransport MqttTransportDecision(bool use_tls,
+                                           bool bench_plaintext_local,
+                                           bool ca_configured, bool has_user,
+                                           bool has_password,
+                                           bool broker_is_local, int port) {
+  if (use_tls && bench_plaintext_local) return MqttTransport::kRefused;
+  if (use_tls) {
+    return (ca_configured && has_user && has_password && port == 8883)
+               ? MqttTransport::kTls
+               : MqttTransport::kRefused;
+  }
+  if (bench_plaintext_local) {
+    return (broker_is_local && port == 1883 && !has_user && !has_password)
+               ? MqttTransport::kBenchPlaintext
+               : MqttTransport::kRefused;
+  }
+  return MqttTransport::kRefused;
+}
+
+// Comando MQTT só sobre TLS autenticado; na bancada em claro, nunca.
+inline bool MqttCommandAllowed(MqttTransport transport) {
+  return transport == MqttTransport::kTls;
 }
 
 // Extrai o host de uma URL http(s)://host[:porta]/... para `out`.
