@@ -17,6 +17,10 @@ fração ideal cobra dela.
 
 **Demonstração (sem hardware):** https://manoelvictord.github.io/agua-justa/
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](web/tests/visual-baselines/desktop.png)
+
 ## O que ele faz
 
 - **Mede por unidade** — sensor de fluxo YF-S201 (efeito Hall, 450
