@@ -17,7 +17,7 @@ divergência resolve-se por evidência da disciplina, nunca por média.
 | ESP-06 | Dados/BI | PASSA | ColorBrewer + ECharts/D3 (arsenal BI) → hierarquia visual, frescor e proveniência do dado → dataset versionado + teste de frescor/estrutura. Dados: série de consumo e rateio. |
 | ESP-07 | Mobile/PWA | N/A — web responsiva sem manifest/PWA instalável | superfície inexistente nomeada; nenhum código dessa superfície no repo |
 | ESP-08 | Desktop | N/A — sem empacotamento desktop | superfície inexistente nomeada; nenhum código dessa superfície no repo |
-| ESP-09 | IoT/embarcado | PASSA | PlatformIO + ESP32 docs → teste Unity de firmware + build ESP32 → firmware/test + job firmware no CI. Superfície: firmware ESP32+YF-S201. |
+| ESP-09 | IoT/embarcado | PARCIAL | PlatformIO + ESP32 docs → teste Unity de firmware + build ESP32 → firmware/test + job firmware no CI. Superfície: firmware ESP32+YF-S201. |
 | ESP-10 | Cloud/DevOps/SRE | PASSA | SRE Workbook + custo zero → CI completo, timeout por job, actions pinadas por SHA → .github/workflows/ci.yml + actions.lock. |
 | ESP-11 | Segurança ofensiva | PASSA | OWASP WSTG + PayloadsAllTheThings → abuse cases e testes adversariais reais → testes adversarial/fuzz no CI. |
 | ESP-12 | Segurança defensiva/AppSec | PASSA | OWASP CheatSheetSeries → SAST/DAST/SCA/secret-scan + canário A49 → CodeQL/Semgrep/Trivy/gitleaks/ZAP no CI. |
@@ -153,3 +153,7 @@ Abertos nomeados, sem fingir bancada que nao existe:
   liberando comando ou segredo somente apos a atestacao.
 - HIL e bancada real: aberto. Os testes desta passada sao de host
   (Unity nativo no CI); nenhum aparelho fisico foi exercitado.
+
+## Correção de rótulo em 2026-12-21 (verificação cética independente)
+
+O veredito ESP-09 sai de PASSA para PARCIAL. Aplicados e testados em host: watchdog, LWT onde há MQTT, lógica de anti-rollback (hoje só detecção e registro na partida, sem recusar a instalação) e protocolo de atestação de software (sem verificador em produção liberando comando ou segredo). Abertos de núcleo nomeados: OTA assinado A/B com verificação no aparelho, secure boot em hardware (eFuse e flash encryption em aparelho real), raiz de atestação em hardware onde aplicável (elemento seguro ou eFuse com chave não extraível) e HIL/bancada real com aparelho físico exercitado. Dono: passadas ESP-09 dos especialistas; prazo de revisão: 2026-12-28, com o que depender de aparelho físico reavaliado e registrado nessa data. Nenhum código foi alterado nesta correção, só o rótulo honesto.
