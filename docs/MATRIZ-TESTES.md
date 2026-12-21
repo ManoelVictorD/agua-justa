@@ -62,7 +62,9 @@ remoto relido antes do push). Ferramenta real, ratchet medido:
   `mutacao.yml`, actions por SHA + actions.lock): 3 mutantes nomeados
   nos módulos críticos, break 100% — mortos localmente 3/3.
 - Performance budget (`scripts/perf-budget.mjs` no CI): medido
-  94578 bytes, budget 108765 bytes (+15% ratchet).
+  67895 bytes de producao (sem arquivos `.test.`, que nao vao para o
+  navegador), budget 78079 bytes (+15% ratchet; correcao ESP-14
+  21/12/2026, medicao anterior somava testes).
 - Frescor: frescor com mecanismo (`scripts/check-frescor.mjs` + workflow semanal `frescor-dados.yml`, validade registrada em `scripts/frescor-dados.json`).
 - innerHTML seguro + monolito ≤800: guarda executável na suíte
   (`simulator/src/elevacao-guard.test.ts`), zero atribuição dinâmica.

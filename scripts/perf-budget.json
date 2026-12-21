@@ -4,6 +4,6 @@
     "web/src",
     "web/index.html"
   ],
-  "maxBytes": 110722,
-  "nota": "medido 96280 bytes em 16/12/2026 +15% ratchet; meta: reduzir"
+  "maxBytes": 78079,
+  "nota": "medido 67895 bytes de producao (sem arquivos .test.) em 21/12/2026 +15% ratchet; meta: reduzir. Medicao anterior somava testes e o teste ESP-14 estourou o teto sem mudar producao/UI"
 }
