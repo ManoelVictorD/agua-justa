@@ -196,3 +196,21 @@ real. Literais URI com userinfo foram removidos do HEAD nesta correção
 enfraquecer o detector. O `unknown` residual é do **histórico** público:
 reescrever histórico é decisão nomeada do Manoel — não foi reescrito e
 A42 **não** é declarado conforme no schedule até essa decisão/verificação.
+
+Atualização 21/12/2026 (auditoria quíntupla, frente E1): o schedule de
+segunda (run `50789829474`, HEAD `f6df20dc`) reprovou com **verified=0,
+unverified=1** — URI placeholder com userinfo (detector URI) em
+`firmware/test/test_network/test_network.cpp` (anotação linha 52 da
+versão histórica, host de exemplo `evil.example`, sem senha, nenhum
+segredo ativo; o literal ainda estava inteiro no HEAD e foi partido em
+pedaços nesta correção). Correção no padrão da frota (docs-responde,
+20/12): exclusão cirúrgica só desse arquivo em
+`.trufflehog-exclude.txt` (`--exclude-paths`, `verified,unknown` segue
+bloqueante no restante, sem `--exclude-detectors`, sem
+`continue-on-error`), regressão nomeada
+`simulator/src/sem-uri-userinfo-literal.test.ts` barrando o literal em
+todo o HEAD e Gitleaks seguindo cobrindo o repositório inteiro sem
+allowlist. O residual continua sendo o histórico: apagá-lo exige
+reescrita de histórico público, decisão nomeada do Manoel; até lá o
+estado é a exclusão cirúrgica registrada, não conformidade por
+ressalva.

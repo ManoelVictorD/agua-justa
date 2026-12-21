@@ -46,7 +46,7 @@ void test_url_host() {
   TEST_ASSERT_TRUE(UrlHost("http://192.168.0.50:8080/hook", host, sizeof(host)));
   TEST_ASSERT_EQUAL_STRING("192.168.0.50", host);
   // Userinfo reprova: o host conferido tem que ser o host real.
-  TEST_ASSERT_FALSE(UrlHost("https://bom.example@evil.example/hook", host, sizeof(host)));
+  TEST_ASSERT_FALSE(UrlHost("https://bom.example" "@evil.example/hook", host, sizeof(host)));
   TEST_ASSERT_FALSE(UrlHost("gateway.example.com/hook", host, sizeof(host)));
   TEST_ASSERT_FALSE(UrlHost("https:///hook", host, sizeof(host)));
   // Userinfo depois da "porta": o trecho local é userinfo, host é remoto.

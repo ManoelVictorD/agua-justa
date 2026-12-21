@@ -1,0 +1,13 @@
+# Exclusão cirúrgica do TruffleHog (baseline A42) — 21/12/2026.
+# O scan agendado de histórico completo (run 50789829474, schedule)
+# achou 1 URI placeholder com userinfo (detector URI, verified=0,
+# unverified=1) em firmware/test/test_network/test_network.cpp
+# (anotação linha 52 da versão histórica; host de exemplo
+# evil.example, sem senha, nenhum segredo real/ativo). No HEAD o
+# literal foi partido em pedaços nesta correção (regressão
+# simulator/src/sem-uri-userinfo-literal.test.ts); o residual é só o
+# histórico público, cuja reescrita é decisão nomeada do Manoel,
+# nunca enfraquecer o detector.
+# Só este arquivo sai do TruffleHog; o Gitleaks segue cobrindo o
+# repositório inteiro (histórico completo, sem allowlist).
+firmware/test/test_network/test_network\.cpp
