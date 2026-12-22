@@ -44,6 +44,8 @@ jobs:
 
       - name: Lint de design (A160, tokens)
         run: node scripts/design-lint.mjs
+      - name: Gate ESP-16 cores forçadas (forced-colors)
+        run: node --test tests/forced-colors-esp16.test.mjs
       - name: Simulador — instalar, typecheck, testes
         working-directory: simulator
         run: |
