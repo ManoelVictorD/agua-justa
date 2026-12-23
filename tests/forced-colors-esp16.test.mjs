@@ -29,3 +29,16 @@ describe('ESP-16 cores forçadas (forced-colors)', () => {
   });
 
 });
+
+describe('ESP-20 runbook de operação', () => {
+  it('RUNBOOK.md completo, sem travessão e sem URL de canário', () => {
+    const rb = ler('RUNBOOK.md');
+    for (const secao of ['## Escopo', '## Subida local', '## Publicação',
+      '## Saúde e verificação', '## Incidente', '## Rollback',
+      '## Contatos e papéis']) {
+      assert.ok(rb.includes(secao), secao);
+    }
+    assert.ok(!rb.includes('\u2014'));
+    assert.ok(!rb.toLowerCase().includes('canarytoken'));
+  });
+});
