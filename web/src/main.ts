@@ -93,8 +93,8 @@ function simulateDays(n: number): void {
       const time = formatTime(Math.floor((e.at % 86_400_000) / 60_000));
       const text =
         e.type === "cleared"
-          ? "fluxo normalizado — vazamento resolvido"
-          : `${leakLabel(e.to)} — ${leakAction(e.to)}`;
+          ? "fluxo normalizado, vazamento resolvido"
+          : `${leakLabel(e.to)}, ${leakAction(e.to)}`;
       alerts.unshift({ day, time, unit: u.label, text });
     }
   }
@@ -160,10 +160,10 @@ const app =
     throw new Error("elemento #app ausente");
   })();
 
-const kpiTotalM3 = el("strong", "—");
-const kpiTotalBRL = el("strong", "—");
-const kpiLeaks = el("strong", "—");
-const kpiRedistributed = el("strong", "—");
+const kpiTotalM3 = el("strong", "-");
+const kpiTotalBRL = el("strong", "-");
+const kpiLeaks = el("strong", "-");
+const kpiRedistributed = el("strong", "-");
 const clockEl = el("p", "", "clock");
 const alertBanner = el("div", "", "alert-banner hidden");
 const tableBody = el("tbody");
@@ -171,9 +171,9 @@ const chartConsumption = document.createElement("canvas");
 chartConsumption.className = "chart";
 const chartCost = document.createElement("canvas");
 chartCost.className = "chart";
-const focusFlow = el("strong", "—");
-const focusTotal = el("strong", "—");
-const focusLeak = el("strong", "—");
+const focusFlow = el("strong", "-");
+const focusTotal = el("strong", "-");
+const focusLeak = el("strong", "-");
 const focusAction = el("p", "", "focus-action");
 const alertsList = el("ul", "", "alerts-list");
 const tariffErrorEl = el("p", "", "tariff-error");
@@ -187,8 +187,8 @@ function render(): void {
   kpiLeaks.textContent = String(leaking.length);
   kpiRedistributed.textContent = formatBRL(report.redistributedBRL);
   clockEl.textContent =
-    `Dia ${daysSimulated + 1} da simulação — ${formatTime(building.clockMinute)}` +
-    ` — ${building.units.length} unidades com hidrômetro individual`;
+    `Dia ${daysSimulated + 1} da simulação, ${formatTime(building.clockMinute)}` +
+    `, ${building.units.length} unidades com hidrômetro individual`;
 
   if (leaking.length > 0) {
     alertBanner.classList.remove("hidden");
@@ -257,7 +257,7 @@ function render(): void {
     alertsList.appendChild(li);
   } else {
     for (const a of alerts) {
-      const li = el("li", `Dia ${a.day}, ${a.time} — ${a.unit}: ${a.text}`);
+      const li = el("li", `Dia ${a.day}, ${a.time}, ${a.unit}: ${a.text}`);
       alertsList.appendChild(li);
     }
   }
@@ -276,7 +276,7 @@ function buildPage(): void {
   header.appendChild(
     el(
       "p",
-      "O condomínio rateia a água no escuro e o vazamento some na conta. Cada unidade tem um hidrômetro com sensor de fluxo (ESP32 + YF-S201), o consumo vira custo em R$ por apartamento e o vazamento é alertado antes de virar conta — com o rateio medido lado a lado com a fração ideal, para todo mundo ver quem paga a conta de quem.",
+      "O condomínio rateia a água no escuro e o vazamento some na conta. Cada unidade tem um hidrômetro com sensor de fluxo (ESP32 + YF-S201), o consumo vira custo em R$ por apartamento e o vazamento é alertado antes de virar conta, com o rateio medido lado a lado com a fração ideal, para todo mundo ver quem paga a conta de quem.",
       "lede",
     ),
   );
@@ -304,7 +304,7 @@ function buildPage(): void {
 
   // Simulador
   const sim = el("section", "", "panel");
-  sim.appendChild(el("h2", "Simulador — sem hardware"));
+  sim.appendChild(el("h2", "Simulador, sem hardware"));
   sim.appendChild(
     el(
       "p",
@@ -397,11 +397,11 @@ function buildPage(): void {
 
   // Tabela de rateio
   const tableSection = el("section", "", "panel");
-  tableSection.appendChild(el("h2", "Rateio do mês — medido vs fração ideal"));
+  tableSection.appendChild(el("h2", "Rateio do mês, medido vs fração ideal"));
   tableSection.appendChild(
     el(
       "p",
-      "A coluna “Medido” é o que cada unidade deveria pagar pelo que consumiu. A coluna “Fração ideal” é o que o prédio cobra hoje (área ÷ área total). Negativo em “Diferença” = o morador paga a menos com medição — hoje ele banca o consumo dos outros.",
+      "A coluna “Medido” é o que cada unidade deveria pagar pelo que consumiu. A coluna “Fração ideal” é o que o prédio cobra hoje (área ÷ área total). Negativo em “Diferença” = o morador paga a menos com medição, hoje ele banca o consumo dos outros.",
       "panel-text",
     ),
   );
@@ -430,7 +430,7 @@ function buildPage(): void {
 
   // Tarifa
   const tariffSection = el("section", "", "panel");
-  tariffSection.appendChild(el("h2", "Tarifa — edite com os valores da sua cidade"));
+  tariffSection.appendChild(el("h2", "Tarifa, edite com os valores da sua cidade"));
   tariffSection.appendChild(
     el(
       "p",
@@ -441,9 +441,9 @@ function buildPage(): void {
   const tariffForm = el("div", "", "tariff-form");
   const inputs: Array<{ label: string; value: number; step: string; apply: (v: number) => void }> = [
     { label: "Taxa fixa mensal (R$)", value: tariff.fixedFeeBRL, step: "0.5", apply: (v) => { tariff.fixedFeeBRL = v; } },
-    { label: "Faixa 1 — até 10 m³ (R$/m³)", value: tariff.tiers[0]?.pricePerM3 ?? 4.5, step: "0.1", apply: (v) => { const t = tariff.tiers[0]; if (t) t.pricePerM3 = v; } },
-    { label: "Faixa 2 — 10 a 20 m³ (R$/m³)", value: tariff.tiers[1]?.pricePerM3 ?? 6.2, step: "0.1", apply: (v) => { const t = tariff.tiers[1]; if (t) t.pricePerM3 = v; } },
-    { label: "Faixa 3 — acima de 20 m³ (R$/m³)", value: tariff.tiers[2]?.pricePerM3 ?? 8.9, step: "0.1", apply: (v) => { const t = tariff.tiers[2]; if (t) t.pricePerM3 = v; } },
+    { label: "Faixa 1, até 10 m³ (R$/m³)", value: tariff.tiers[0]?.pricePerM3 ?? 4.5, step: "0.1", apply: (v) => { const t = tariff.tiers[0]; if (t) t.pricePerM3 = v; } },
+    { label: "Faixa 2, 10 a 20 m³ (R$/m³)", value: tariff.tiers[1]?.pricePerM3 ?? 6.2, step: "0.1", apply: (v) => { const t = tariff.tiers[1]; if (t) t.pricePerM3 = v; } },
+    { label: "Faixa 3, acima de 20 m³ (R$/m³)", value: tariff.tiers[2]?.pricePerM3 ?? 8.9, step: "0.1", apply: (v) => { const t = tariff.tiers[2]; if (t) t.pricePerM3 = v; } },
     { label: "Água de área comum (m³/mês)", value: tariff.commonAreaM3, step: "1", apply: (v) => { tariff.commonAreaM3 = v; } },
   ];
   for (const input of inputs) {
@@ -457,7 +457,7 @@ function buildPage(): void {
     field.addEventListener("change", () => {
       const v = Number(field.value);
       if (!Number.isFinite(v) || v < 0 || v > 10000) {
-        tariffError = "Valor inválido — use um número maior ou igual a 0.";
+        tariffError = "Valor inválido, use um número maior ou igual a 0.";
         render();
         return;
       }
@@ -485,7 +485,7 @@ function buildPage(): void {
   alertsSection.appendChild(
     el(
       "p",
-      "O detector dispara com fluxo contínuo: 0,5 L/min por 30 min, gotejamento de 0,05 L/min por 2 h, ou qualquer fluxo de madrugada (02:00–05:00) por 15 min. Uso normal é intermitente e nunca dispara — só o vazamento não para.",
+      "O detector dispara com fluxo contínuo: 0,5 L/min por 30 min, gotejamento de 0,05 L/min por 2 h, ou qualquer fluxo de madrugada (02:00 a 05:00) por 15 min. Uso normal é intermitente e nunca dispara, só o vazamento não para.",
       "panel-text",
     ),
   );
@@ -494,13 +494,13 @@ function buildPage(): void {
 
   // Como funciona + base legal
   const about = el("section", "", "panel");
-  about.appendChild(el("h2", "Como funciona — e a base legal"));
+  about.appendChild(el("h2", "Como funciona, e a base legal"));
   const items: Array<[string, string]> = [
     ["1. Medir", "Um sensor de fluxo YF-S201 por unidade (ESP32 + PlatformIO) conta os pulsos da água: 450 pulsos = 1 litro. O firmware totaliza litros/m³ e publica por MQTT."],
-    ["2. Alertar", "Vazamento é fluxo contínuo anômalo — a decisão é local, no ESP32: buzzer + LED funcionam mesmo sem Wi-Fi. O WhatsApp do síndico recebe o alerta pelo gateway configurado."],
+    ["2. Alertar", "Vazamento é fluxo contínuo anômalo, a decisão é local, no ESP32: buzzer + LED funcionam mesmo sem Wi-Fi. O WhatsApp do síndico recebe o alerta pelo gateway configurado."],
     ["3. Ratear", "O painel lê os medidores, aplica a tarifa por faixas sobre o volume total e divide: cada unidade paga o que consumiu; taxa fixa e área comum seguem a fração ideal."],
-    ["Base legal", "Lei 13.312/2016, vigente desde julho de 2021: condomínios novos têm que ter medição individualizada de água. Mesmo o prédio que já tem hidrômetro por unidade continua rateando por fração ideal quando ninguém lê nem calcula — este projeto faz a leitura e a conta."],
-    ["O que este projeto NÃO é", "Protótipo — não é hidrômetro certificado e não substitui a medição da concessionária. A conta oficial continua sendo a da companhia de saneamento."],
+    ["Base legal", "Lei 13.312/2016, vigente desde julho de 2021: condomínios novos têm que ter medição individualizada de água. Mesmo o prédio que já tem hidrômetro por unidade continua rateando por fração ideal quando ninguém lê nem calcula, este projeto faz a leitura e a conta."],
+    ["O que este projeto NÃO é", "Protótipo, não é hidrômetro certificado e não substitui a medição da concessionária. A conta oficial continua sendo a da companhia de saneamento."],
   ];
   for (const [title, text] of items) {
     const block = el("div", "", "about-block");
@@ -514,7 +514,7 @@ function buildPage(): void {
   footer.appendChild(
     el(
       "p",
-      "Água Justa — código aberto (MIT). Simulador 100% local: nenhum dado sai do seu navegador. Firmware em firmware/, simulador em simulator/.",
+      "Água Justa, código aberto (MIT). Simulador 100% local: nenhum dado sai do seu navegador. Firmware em firmware/, simulador em simulator/.",
     ),
   );
   app.appendChild(footer);
