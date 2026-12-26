@@ -204,3 +204,34 @@ prova, não como pendência de software.
 
 - ESP-18 Documentação e DX: PASSA nesta passada. Criado `llms.txt` na raiz com título, resumo coerente com o README e links só para arquivos existentes, conferidos um a um. Índice Diátaxis em `docs/DOCUMENTACAO.md` separando tutorial, guia de tarefa, referência e explicação sobre os documentos que existem, com modo ausente registrado quando for o caso, sem conteúdo inventado.
 - ESP-19 Release e supply chain: PASSA nesta passada no recorte conferido. `SECURITY.md` ganhou tabela de versões suportadas verdadeira para a versão real do repo (sem release numerada, CHANGELOG em Não publicado), preservado o canal de reporte já existente. CHANGELOG conferido contra essa versão. Sem docs/RELEASE.md próprio até esta data: lacuna registrada, nenhum guia inventado.
+
+## ESP-15 a ESP-21 conferidos em 2026-12-26
+
+Medição por unidade sem rateio no escuro: a passada seguiu a água da
+página até a ferramenta que assina o firmware.
+
+- ESP-15: N/A nomeado. A web não exibe imagem de conteúdo; o visual é
+  CSS e dado. Sem elemento de imagem no fluxo, srcset não tem
+  superfície, e ícone de manifesto não é conteúdo.
+- ESP-16: PASSA. Título único nomeia medição de água por unidade sem
+  rateio no escuro; página única, sem vista com endereço próprio
+  pedindo título novo.
+- ESP-17: PASSA com correção. Varredura no código web, simulador e
+  ferramentas; o único silêncio era a espera pelas fontes no QA
+  visual, agora justificada no catch, com o diff visual como rede de
+  segurança se a fonte faltar.
+- ESP-18: PASSA com correção, e era o achado mais sério da frente:
+  a chave de assinatura OTA lida por tools/assinar_ota.py não estava
+  documentada em lugar versionado. O `.env.example` novo documenta
+  ESP09_OTA_ECDSA_KEY como obrigatória só para assinar, com valor
+  fictício, além de CHROME_PATH, ESP14_ROOT e as variáveis do
+  sistema. O .gitignore ganhou a exceção para o exemplo não ser
+  engolido pela regra de arquivos de ambiente.
+- ESP-19: PASSA. Dependency review no ci.yml, restrito a pull
+  request, action por SHA completo no actions.lock, corte em
+  severidade alta.
+- ESP-20: PASSA com correção. O SLO passou a dizer quando uma pessoa
+  é chamada: rateio errado reproduzível ou página fora, com impacto
+  em quem confere a unidade e ação nomeada.
+- ESP-21: N/A nomeado. O simulador é determinístico e o firmware não
+  serve modelo; não há treino nem inferência para validar esquema.

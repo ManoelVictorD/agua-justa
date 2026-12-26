@@ -7,3 +7,16 @@
 - **Recuperação:** rollback pela release anterior (docs/ROLLBACK.md);
   dado local do usuário não é tocado pela recuperação.
 - **Revisão:** SLO e orçamento revistos a cada rotação de especialistas.
+
+## Quando a Água Justa chama uma pessoa (2026-12-26)
+
+Medição de água por unidade mexe com a conta do condomínio, então o
+chamado humano aqui pede três condições juntas: página pública fora
+do ar ou rateio calculado errado de forma reproduzível, impacto
+visível para quem confere a própria unidade, e ação clara esperando
+decisão, como rollback da demonstração ou correção da regra de
+rateio. Oscilação única do uptime, recuperação automática ou
+divergência de captura visual viram issue e aguardam o orçamento de
+erro, sem acordar ninguém. E alerta da mesma causa já em tratamento
+não se repete como chamado novo: quem já está corrigindo não precisa
+ser chamado outra vez.
