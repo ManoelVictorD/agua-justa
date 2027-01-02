@@ -20,3 +20,17 @@ divergência de captura visual viram issue e aguardam o orçamento de
 erro, sem acordar ninguém. E alerta da mesma causa já em tratamento
 não se repete como chamado novo: quem já está corrigindo não precisa
 ser chamado outra vez.
+
+## Degradacao graciosa do rateio, 2027-01-02
+
+Gatilho: medidor de uma unidade sem leitura fresca no fechamento, ou
+enlace do predio fora por horas. Reducao: o rateio fecha com a ultima
+leitura valida da unidade, marcada como estimada, e as demais
+unidades seguem com leitura real; area comum nao e redistribuida em
+silencio. Limite aceito: diferenca entre medido e fracao ideal da
+unidade estimada nao vira cobranca sem conferencia. Sinalizacao:
+conta da unidade declara leitura estimada e data da ultima leitura.
+Exercicio: simulador com unidade sem consumo e tarifa invalida cobre
+o caminho degradado; retorno ao completo na primeira leitura fresca,
+com acerto registrado. Sem cascata: um medidor mudo nao trava o
+fechamento do predio inteiro.

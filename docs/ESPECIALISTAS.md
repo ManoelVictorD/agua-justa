@@ -235,3 +235,30 @@ página até a ferramenta que assina o firmware.
   em quem confere a unidade e ação nomeada.
 - ESP-21: N/A nomeado. O simulador é determinístico e o firmware não
   serve modelo; não há treino nem inferência para validar esquema.
+
+## Passada de 2027-01-02 dos especialistas ESP-08 a ESP-14, A208
+
+Base: HEAD d5f76067770e49753fa8863e890f63497259ae4c. O medidor por unidade foi relido do firmware ao
+rateio: sensor, tarifa por faixas, fracao ideal e conta de cada
+apartamento.
+
+- ESP-08 desktop: N/A nomeado. Sem Electron e sem janela empacotada;
+  o sindico usa a pagina do simulador e a rede local do predio.
+- ESP-09 IoT: PASSA. `docs/IDENTIFICADOR-DISPOSITIVO.md` define o
+  identificador logico unico por medidor e a marcacao fisica na
+  carcaça, com vinculo no inventario e recusa de identificador
+  copiado de outra unidade.
+- ESP-10 SRE: PASSA. `docs/SLO.md` registra a degradacao do servico
+  de leitura: sem a leitura fresca de uma unidade, o rateio sai com a
+  ultima leitura valida sinalizada, nunca fingindo completude.
+- ESP-11 ofensiva: N/A nomeado. O medidor usa credencial propria de
+  aparelho e HMAC por medicao; nao ha conta de pessoa com cookie de
+  sessao para fixar.
+- ESP-12 AppSec: PASSA. Reuso registrado em `docs/REUSO-SOFTWARE.md`:
+  plataforma embarcada e bibliotecas de teste consagradas, assinatura
+  OTA com ECDSA de biblioteca, nada de criptografia inventada.
+- ESP-13 LGPD: PASSA. Consumo por unidade e dado pessoal do morador;
+  `docs/SEGURANCA-ESPERADA-ART44.md` avalia, operacao a operacao, se
+  a seguranca entregue e a que o titular pode esperar.
+- ESP-14 QA: PASSA. `simulator/src/cobertura-instrucoes-a208.test.ts`
+  executa cada instrucao de `validateTariff`, inventario no topo.

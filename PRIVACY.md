@@ -13,3 +13,7 @@
   usuário configurar explicitamente.
 - **Direitos:** apagar os dados locais do navegador encerra o
   tratamento local; dúvidas pelo canal do SECURITY.md.
+
+## Artigo 44, 2027-01-02
+
+A avaliacao da seguranca esperada pelo titular, operacao a operacao, esta em `docs/SEGURANCA-ESPERADA-ART44.md`, com revisao datada e destino de cada lacuna.
