@@ -5,7 +5,7 @@
 // crescente, ultima faixa finita e tarifa valida sem problema. Nivel
 // aceito: toda instrucao da validacao ao menos uma vez, nenhuma morta.
 import { describe, expect, it } from "vitest";
-import { DEFAULT_TARIFF, validateTariff } from "./billing";
+import { DEFAULT_TARIFF, validateTariff } from "./billing.js";
 
 describe("cobertura de instrucoes da validacao de tarifa", () => {
   it("validateTariff executa cada problema e o caminho limpo", () => {
